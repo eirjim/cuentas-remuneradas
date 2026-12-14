@@ -1,0 +1,82 @@
+{
+  "ultimaActualizacion": "2026-12-10",
+  "bce": {
+    "deposito": 2.50,
+    "principal": 2.65,
+    "marginal": 2.90
+  },
+  "cuentas": [
+    {
+      "banco": "Trade Republic",
+      "cuenta": "Cuenta Remunerada",
+      "tae": 4.07,
+      "tin": 4.00,
+      "maxSaldo": 20000,
+      "fgd": "Alemania (100k €)",
+      "condiciones": "Solo nuevos clientes (promo hasta 01/03/2027); exceso al 2,53% TAE"
+    },
+    {
+      "banco": "Revolut",
+      "cuenta": "Cuenta Remunerada",
+      "tae": 3.51,
+      "tin": 3.45,
+      "maxSaldo": 25000,
+      "fgd": "Lituania (100k €)",
+      "condiciones": "4 meses nuevos clientes; luego según plan"
+    },
+    {
+      "banco": "Openbank",
+      "cuenta": "Cuenta Remunerada",
+      "tae": 3.25,
+      "tin": 3.20,
+      "maxSaldo": null,
+      "fgd": "España (100k €)",
+      "condiciones": "12 meses nuevos clientes con código OPEN325 y Bizum activo"
+    },
+    {
+      "banco": "B100 (Abanca)",
+      "cuenta": "Cuenta Health",
+      "tae": 3.15,
+      "tin": 3.106,
+      "maxSaldo": 50000,
+      "fgd": "España (100k €)",
+      "condiciones": "Requiere objetivos diarios/semanales + 8 pagos/mes con tarjeta (mín. 200 €)"
+    },
+    {
+      "banco": "Kutxabank",
+      "cuenta": "Cuenta Remunerada",
+      "tae": 3.10,
+      "tin": 3.056,
+      "maxSaldo": 100000,
+      "fgd": "España (100k €)",
+      "condiciones": "12 meses nuevos clientes digitales (1 titular); luego 0,75% TAE"
+    },
+    {
+      "banco": "Banco Sabadell",
+      "cuenta": "Cuenta Online",
+      "tae": 3.04,
+      "tin": 3.00,
+      "maxSaldo": 50000,
+      "fgd": "España (100k €)",
+      "condiciones": "12 meses nuevos clientes sin vinculación"
+    },
+    {
+      "banco": "Bankinter",
+      "cuenta": "Cuenta Digital",
+      "tae": 3.00,
+      "tin": 2.96,
+      "maxSaldo": null,
+      "fgd": "España (100k €)",
+      "condiciones": "Garantizado 12 meses nuevos clientes; sin comisiones"
+    },
+    {
+      "banco": "Renault Bank",
+      "cuenta": "Cuenta Contigo",
+      "tae": 2.63,
+      "tin": 2.60,
+      "maxSaldo": null,
+      "fgd": "Francia (100k €)",
+      "condiciones": "Todos los clientes; ahorro puro sin tarjetas"
+    }
+  ]
+}
