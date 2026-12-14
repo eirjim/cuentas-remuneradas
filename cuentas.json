@@ -1,16 +1,16 @@
 {
-  "ultimaActualizacion": "2026-12-10",
+  "ultimaActualizacion": "2026-12-14",
   "bce": {
-    "deposito": 2.50,
+    "deposito": 2.5,
     "principal": 2.65,
-    "marginal": 2.90
+    "marginal": 2.9
   },
   "cuentas": [
     {
       "banco": "Trade Republic",
       "cuenta": "Cuenta Remunerada",
       "tae": 4.07,
-      "tin": 4.00,
+      "tin": 4.0,
       "maxSaldo": 20000,
       "fgd": "Alemania (100k €)",
       "condiciones": "Solo nuevos clientes (promo hasta 01/03/2027); exceso al 2,53% TAE"
@@ -28,7 +28,7 @@
       "banco": "Openbank",
       "cuenta": "Cuenta Remunerada",
       "tae": 3.25,
-      "tin": 3.20,
+      "tin": 3.2,
       "maxSaldo": null,
       "fgd": "España (100k €)",
       "condiciones": "12 meses nuevos clientes con código OPEN325 y Bizum activo"
@@ -45,7 +45,7 @@
     {
       "banco": "Kutxabank",
       "cuenta": "Cuenta Remunerada",
-      "tae": 3.10,
+      "tae": 3.1,
       "tin": 3.056,
       "maxSaldo": 100000,
       "fgd": "España (100k €)",
@@ -55,7 +55,7 @@
       "banco": "Banco Sabadell",
       "cuenta": "Cuenta Online",
       "tae": 3.04,
-      "tin": 3.00,
+      "tin": 3.0,
       "maxSaldo": 50000,
       "fgd": "España (100k €)",
       "condiciones": "12 meses nuevos clientes sin vinculación"
@@ -63,7 +63,7 @@
     {
       "banco": "Bankinter",
       "cuenta": "Cuenta Digital",
-      "tae": 3.00,
+      "tae": 3.0,
       "tin": 2.96,
       "maxSaldo": null,
       "fgd": "España (100k €)",
@@ -73,7 +73,7 @@
       "banco": "Renault Bank",
       "cuenta": "Cuenta Contigo",
       "tae": 2.63,
-      "tin": 2.60,
+      "tin": 2.6,
       "maxSaldo": null,
       "fgd": "Francia (100k €)",
       "condiciones": "Todos los clientes; ahorro puro sin tarjetas"
