@@ -1,0 +1,93 @@
+name: Actualizar BCE y cuentas remuneradas
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar librerías básicas
+        run: pip install requests beautifulsoup4
+
+      - name: Actualizar datos del BCE y comprobar fuentes
+        run: |
+          python - <<'EOF'
+          import datetime
+          import json
+          import re
+          import requests
+          from bs4 import BeautifulSoup
+
+          hoy = datetime.date.today().isoformat()
+
+          # 1. Intentar obtener la facilidad de depósito del BCE (serie EST / DFR)
+          bce_deposito = None
+          try:
+              url_bce = "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=jsondata"
+              r = requests.get(url_bce, timeout=20)
+              if r.ok:
+                  data = r.json()
+                  obs = data["dataSets"][0]["series"]["0:0:0:0:0:0:0"]["observations"]
+                  ultimo_valor = list(obs.values())[-1][0]
+                  if ultimo_valor is not None:
+                      bce_deposito = float(ultimo_valor)
+          except Exception as e:
+              print("Aviso BCE:", e)
+
+          # 2. Leer cuentas.json existente (usando el bloque JSON ya acordado como base)
+          with open("cuentas.json", "r", encoding="utf-8") as f:
+              actual = json.load(f)
+
+          if bce_deposito is not None:
+              actual.setdefault("bce", {})
+              actual["bce"]["deposito"] = bce_deposito
+
+          # 3. Revisar páginas de comparativas/rankings para comprobar accesibilidad y texto
+          fuentes = [
+              "https://www.helpmycash.com/cuentas/cuentas-remuneradas/",
+              "https://www.kelisto.es/cuentas/cuentas-remuneradas"
+          ]
+          headers = {"User-Agent": "Mozilla/5.0"}
+          for url in fuentes:
+              try:
+                  resp = requests.get(url, headers=headers, timeout=20)
+                  print(f"Fuente {url} -> estado {resp.status_code}")
+                  if resp.ok:
+                      soup = BeautifulSoup(resp.text, "html.parser")
+                      texto = soup.get_text(" ", strip=True)
+                      encontrados = re.findall(r"(\d+[.,]\d+)\s*%\s*TAE", texto, flags=re.IGNORECASE)
+                      print(f"  TAE detectadas en texto ({len(encontrados)}):", encontrados[:8])
+              except Exception as e:
+                  print(f"Error leyendo {url}:", e)
+
+          actual["ultimaActualizacion"] = hoy
+
+          with open("cuentas.json", "w", encoding="utf-8") as f:
+              json.dump(actual, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Guardar cambios si hubo actualización
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add cuentas.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualización diaria automática"
+            git push
+          else
+            echo "Sin cambios en cuentas.json"
+          fi
