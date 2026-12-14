@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuentas Remuneradas y BCE</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    .bce-box {
+      background: linear-gradient(135deg, #172554, #1e293b);
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .bce-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bce-label { font-size: 0.9rem; color: #bae6fd; font-weight: 600; }
+    .bce-rate { font-size: 2rem; font-weight: 800; color: #7dd3fc; }
+    .bce-note { font-size: 0.85rem; color: #cbd5e1; margin-top: 6px; }
+    .bce-sub {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .controls label { font-size: 0.9rem; color: var(--muted); }
+    .controls input {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 1rem;
+      width: 150px;
+    }
+    .list { display: grid; gap: 12px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .bank { font-weight: 700; font-size: 1.05rem; }
+    .tae { font-weight: 800; color: var(--ok); font-size: 1.1rem; }
+    .details { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+    .net { margin-top: 8px; font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+    .warning {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cuentas Remuneradas Sin Nómina</h1>
+    <div class="meta" id="estadoCarga">Cargando datos...</div>
+
+    <section class="bce-box" aria-label="Tipos oficiales del BCE">
+      <div class="bce-top">
+        <div class="bce-label">Facilidad de depósito del BCE (referencia clave)</div>
+        <div class="bce-rate" id="bceDeposito">-- %</div>
+      </div>
+      <div class="bce-note">
+        Marca el nivel de referencia de partida para los intereses que pagan los bancos sobre el ahorro.
+      </div>
+      <div class="bce-sub">
+        <span id="bcePrincipal">Operaciones principales: -- %</span>
+        <span id="bceMarginal">Facilidad marginal: -- %</span>
+      </div>
+    </section>
+
+    <div class="controls">
+      <label for="capitalInput">Tu capital estimado (€):</label>
+      <input id="capitalInput" type="number" min="0" step="500" value="10000" />
+    </div>
+
+    <div class="list" id="listaCuentas"></div>
+
+    <div class="warning">
+      Estimación orientativa basada en TAE/TIN, límite de saldo remunerado y retención fiscal del 19 %. Revisa siempre las condiciones vigentes del banco antes de contratar.
+    </div>
+  </div>
+
+  <script>
+    const capitalInput = document.getElementById("capitalInput");
+    const listaEl = document.getElementById("listaCuentas");
+    const estadoEl = document.getElementById("estadoCarga");
+
+    let datosApp = {
+      ultimaActualizacion: "",
+      bce: { deposito: null, principal: null, marginal: null },
+      cuentas: []
+    };
+
+    function calcularNetoAnual(cuenta, capital) {
+      const tope = cuenta.maxSaldo ? Math.min(capital, cuenta.maxSaldo) : capital;
+      const tinDecimal = (cuenta.tin ?? cuenta.tae) / 100;
+      const bruto = Math.max(0, tope) * tinDecimal;
+      const neto = bruto * 0.81; // Retención fiscal del 19%
+      return { tope, neto };
+    }
+
+    function pintar() {
+      const capital = Number(capitalInput.value) || 0;
+      const bce = datosApp.bce || {};
+
+      document.getElementById("bceDeposito").textContent =
+        bce.deposito !== null && bce.deposito !== undefined ? `${bce.deposito.toFixed(2).replace(".", ",")} %` : "-- %";
+      document.getElementById("bcePrincipal").textContent =
+        bce.principal !== null && bce.principal !== undefined ? `Operaciones principales: ${bce.principal.toFixed(2).replace(".", ",")} %` : "Operaciones principales: -- %";
+      document.getElementById("bceMarginal").textContent =
+        bce.marginal !== null && bce.marginal !== undefined ? `Facilidad marginal: ${bce.marginal.toFixed(2).replace(".", ",")} %` : "Facilidad marginal: -- %";
+
+      estadoEl.textContent = datosApp.ultimaActualizacion
+        ? `Última actualización: ${datosApp.ultimaActualizacion}`
+        : "Datos cargados";
+
+      const ordenadas = [...(datosApp.cuentas || [])].sort((a, b) => {
+        const netoA = calcularNetoAnual(a, capital).neto;
+        const netoB = calcularNetoAnual(b, capital).neto;
+        if (netoB !== netoA) return netoB - netoA;
+        return (b.tae || 0) - (a.tae || 0);
+      });
+
+      listaEl.innerHTML = ordenadas.map((c) => {
+        const { tope, neto } = calcularNetoAnual(c, capital);
+        const limiteTexto = c.maxSaldo ? `Hasta ${c.maxSaldo.toLocaleString("es-ES")} €` : "Sin límite de saldo";
+        return `
+          <article class="item">
+            <div class="item-head">
+              <div class="bank">${c.banco} — ${c.cuenta}</div>
+              <div class="tae">${Number(c.tae).toFixed(2).replace(".", ",")} % TAE</div>
+            </div>
+            <div class="details">
+              ${limiteTexto} · FGD: ${c.fgd} · IBAN ES · Retención 19% · ${c.condiciones}
+            </div>
+            <div class="net">
+              Ganancia neta estimada (12 meses sobre ${tope.toLocaleString("es-ES")} €): ~${neto.toFixed(2).replace(".", ",")} €
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function cargarDatos() {
+      try {
+        const res = await fetch("./cuentas.json?t=" + Date.now());
+        if (!res.ok) throw new Error("No se pudo leer cuentas.json");
+        datosApp = await res.json();
+        pintar();
+      } catch (err) {
+        estadoEl.textContent = "Aún no se ha encontrado cuentas.json en el repositorio.";
+        pintar();
+      }
+    }
+
+    capitalInput.addEventListener("input", pintar);
+    cargarDatos();
+  </script>
+</body>
+</html>
